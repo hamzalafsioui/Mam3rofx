@@ -31,7 +31,7 @@ async def upload_data(project_id:str,file:UploadFile,app_settings:Settings = Dep
         )
 
     project_dir_path = ProjectController().get_project_path(project_id=project_id)
-    file_path = data_controller.generate_unique_filename(orig_file_name=file.filename,project_id=project_id)
+    file_path,file_id = data_controller.generate_unique_filepath(orig_file_name=file.filename,project_id=project_id)
 
     try:
 
@@ -40,7 +40,7 @@ async def upload_data(project_id:str,file:UploadFile,app_settings:Settings = Dep
                 await f.write(chunk)
     except Exception as e:
         logger.error(f"Error while uploading file: {e}")
-        
+
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={"signal" : ResponseSignal.FILE_UPLOAD_FAILED}
@@ -49,7 +49,8 @@ async def upload_data(project_id:str,file:UploadFile,app_settings:Settings = Dep
     return JSONResponse(
         # status_code=status.HTTP_200_OK,  # by default 200
         content={
-            "signal":ResponseSignal.FILE_UPLOAD_SUCCESS.value
+            "signal":ResponseSignal.FILE_UPLOAD_SUCCESS.value,
+            "file_id": file_id
             
         }
     )
